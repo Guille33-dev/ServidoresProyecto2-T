@@ -1,10 +1,10 @@
-# 🎟️ Sistema de Gestión de Reservas de Eventos
+# Sistema de Gestión de Reservas de Eventos
 
 Aplicación web desarrollada con **Django** que permite gestionar eventos, lugares y reservas. Los usuarios pueden registrarse, explorar eventos disponibles y hacer reservas. Los administradores pueden gestionar toda la plataforma desde un panel de control con estadísticas.
 
 ---
 
-## 🚀 Cómo iniciar el proyecto en local
+## Cómo iniciar el proyecto en local
 
 ### 1. Clonar o descargar el proyecto
 
@@ -62,7 +62,7 @@ La aplicación estará disponible en: **http://127.0.0.1:8000/**
 
 ---
 
-## 🗺️ Rutas principales
+## Rutas principales
 
 | Ruta | Descripción | Acceso |
 |------|-------------|--------|
@@ -104,7 +104,7 @@ Para dar permisos de administrador a un usuario existente (sin ser superusuario)
 
 ---
 
-## 🧪 Ejecutar los tests
+## Ejecutar los tests
 
 ```bash
 python manage.py test
