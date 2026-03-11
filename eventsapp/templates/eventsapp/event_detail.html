@@ -1,0 +1,38 @@
+{% extends 'eventsapp/base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<h2>{{ event.title }}</h2>
+<p><strong>Categoría:</strong> {{ event.get_category_display }}</p>
+<p><strong>Fecha:</strong> {{ event.event_date }}</p>
+<p><strong>Precio:</strong> ${{ event.price }}</p>
+<p><strong>Plazas Disponibles:</strong> {{ event.available_seats }} / {{ event.total_seats }}</p>
+<p><strong>Lugar:</strong> <a href="{% url 'venue_detail' event.venue.pk %}">{{ event.venue.name }}</a></p>
+<p><strong>Descripción:</strong><br />{{ event.description|linebreaks }}</p>
+
+{% if user.is_authenticated %}
+{% if event.available_seats > 0 %}
+<a href="{% url 'reservation_create' %}?event={{ event.pk }}" class="btn btn-primary">Reservar Ahora</a>
+{% else %}
+<button class="btn btn-secondary" disabled>Agotado</button>
+{% endif %}
+{% else %}
+<p><a href="{% url 'login' %}">Inicia sesión</a> para reservar este evento.</p>
+{% endif %}
+
+<a href="{% url 'event_list' %}" class="btn btn-secondary" style="margin-left:10px;">Volver a Eventos</a>
+
+{% if user.is_authenticated %}
+<hr style="margin-top: 30px;">
+<h3>Reservas para este evento</h3>
+{% if event.reservations.all %}
+    <ul>
+    {% for res in event.reservations.all %}
+        <li>{{ res.user.username }} - {{ res.quantity }} plazas ({{ res.get_status_display }})</li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>Aún no hay reservas para este evento.</p>
+{% endif %}
+{% endif %}
+
+{% endblock %}

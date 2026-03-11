@@ -1,0 +1,59 @@
+{% extends 'eventsapp/base.html' %}
+{% block title %}Reservas{% endblock %}
+{% block content %}
+<h2>Reservas</h2>
+<a href="{% url 'reservation_create' %}" class="btn btn-primary" style="margin-bottom: 15px;">Añadir Nueva Reserva</a>
+<table>
+    <thead>
+        <tr>
+            <th>Evento</th>
+            <th>Usuario</th>
+            <th>Fecha</th>
+            <th>Cantidad</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for res in reservations %}
+        <tr>
+            <td><a href="{% url 'reservation_detail' res.pk %}">{{ res.event.title }}</a></td>
+            <td>{{ res.user.username }}</td>
+            <td>{{ res.reservation_date }}</td>
+            <td>{{ res.quantity }}</td>
+            <td>{{ res.get_status_display }}</td>
+            <td>
+                {% if perms.eventsapp.change_reservation or request.user == res.user %}
+                <a href="{% url 'reservation_update' res.pk %}" class="btn btn-secondary">Editar</a>
+                {% endif %}
+                {% if perms.eventsapp.delete_reservation or request.user == res.user %}
+                <a href="{% url 'reservation_delete' res.pk %}" class="btn btn-danger">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No tienes reservas.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    <span class="step-links">
+        {% if page_obj.has_previous %}
+        <a href="?page=1">&laquo; primero</a>
+        <a href="?page={{ page_obj.previous_page_number }}">anterior</a>
+        {% endif %}
+
+        <span class="current">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}.
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">siguiente</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">último &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endblock %}

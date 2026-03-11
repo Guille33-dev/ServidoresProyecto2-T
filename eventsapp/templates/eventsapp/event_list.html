@@ -1,0 +1,90 @@
+{% extends 'eventsapp/base.html' %}
+{% block title %}Eventos{% endblock %}
+{% block content %}
+<h2>Eventos</h2>
+
+<form method="get" style="margin-bottom: 20px; background: #eee; padding: 10px; border-radius: 5px;">
+    <strong>Filtrar y Ordenar: </strong>
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar título...">
+
+    <select name="category">
+        <option value="">Todas las Categorías</option>
+        {% for val, name in category_choices %}
+        <option value="{{ val }}" {% if category == val %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="sort">
+        <option value="">Ordenar por...</option>
+        <option value="title" {% if sort == 'title' %}selected{% endif %}>Título</option>
+        <option value="event_date" {% if sort == 'event_date' %}selected{% endif %}>Fecha</option>
+        <option value="price" {% if sort == 'price' %}selected{% endif %}>Precio</option>
+        <option value="available_seats" {% if sort == 'available_seats' %}selected{% endif %}>Plazas disponibles</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Aplicar</button>
+    <a href="{% url 'event_list' %}" class="btn btn-secondary">Limpiar</a>
+</form>
+
+{% if perms.eventsapp.add_event %}
+<a href="{% url 'event_create' %}" class="btn btn-primary" style="margin-bottom: 15px;">Añadir Nuevo Evento</a>
+{% endif %}
+
+<table>
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Categoría</th>
+            <th>Fecha</th>
+            <th>Precio</th>
+            <th>Plazas Disponibles</th>
+            <th>Lugar</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for event in events %}
+        <tr>
+            <td><a href="{% url 'event_detail' event.pk %}">{{ event.title }}</a></td>
+            <td>{{ event.get_category_display }}</td>
+            <td>{{ event.event_date }}</td>
+            <td>${{ event.price }}</td>
+            <td>{{ event.available_seats }} / {{ event.total_seats }}</td>
+            <td><a href="{% url 'venue_detail' event.venue.pk %}">{{ event.venue.name }}</a></td>
+            <td>
+                {% if perms.eventsapp.change_event %}
+                <a href="{% url 'event_update' event.pk %}" class="btn btn-secondary">Editar</a>
+                {% endif %}
+                {% if perms.eventsapp.delete_event %}
+                <a href="{% url 'event_delete' event.pk %}" class="btn btn-danger">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">No hay eventos que coincidan con tu búsqueda.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    <span class="step-links">
+        {% if page_obj.has_previous %}
+        <a href="?page=1&q={{ q }}&category={{ category }}&sort={{ sort }}">&laquo; primero</a>
+        <a
+            href="?page={{ page_obj.previous_page_number }}&q={{ q }}&category={{ category }}&sort={{ sort }}">anterior</a>
+        {% endif %}
+
+        <span class="current">
+            Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}.
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ q }}&category={{ category }}&sort={{ sort }}">siguiente</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}&q={{ q }}&category={{ category }}&sort={{ sort }}">último
+            &raquo;</a>
+        {% endif %}
+    </span>
+</div>
+{% endblock %}

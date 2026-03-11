@@ -1,0 +1,10 @@
+{% extends 'eventsapp/base.html' %}
+{% block title %}Confirmar eliminación{% endblock %}
+{% block content %}
+<h2>¿Estás seguro de que quieres eliminar "{{ object }}"?</h2>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+    <a href="javascript:history.back()" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}
